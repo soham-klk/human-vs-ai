@@ -1,5 +1,5 @@
 import { getDb } from '../lib/db.js';
-import { fail } from '../lib/auth.js';
+import { databaseFailure, fail } from '../lib/auth.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return fail(res, 405, 'Method not allowed.');
@@ -15,5 +15,5 @@ export default async function handler(req, res) {
       ]).next()
     ]);
     return res.status(200).json({ players, games, top: top || null });
-  } catch (error) { console.error('Stats request failed:', error.message); return fail(res, 500, 'Could not load game stats.'); }
+  } catch (error) { console.error('Stats request failed:', error.name || 'Error', error.code || ''); return fail(res, 500, databaseFailure(error, 'Could not load game stats.')); }
 }

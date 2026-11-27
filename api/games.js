@@ -1,6 +1,6 @@
 import { ObjectId } from 'mongodb';
 import { getDb } from '../lib/db.js';
-import { fail, getCurrentUser } from '../lib/auth.js';
+import { databaseFailure, fail, getCurrentUser } from '../lib/auth.js';
 
 const modes = new Set(['human', 'pattern', 'captcha', 'trap', 'mixed']);
 export default async function handler(req, res) {
@@ -30,5 +30,5 @@ export default async function handler(req, res) {
       return res.status(200).json({ leaderboard: rows });
     }
     return fail(res, 405, 'Method not allowed.');
-  } catch (error) { console.error('Games request failed:', error.message); return fail(res, 500, 'Could not load or save game data.'); }
+  } catch (error) { console.error('Games request failed:', error.name || 'Error', error.code || ''); return fail(res, 500, databaseFailure(error, 'Could not load or save game data.')); }
 }

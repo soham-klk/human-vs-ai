@@ -1,5 +1,5 @@
 import { getDb } from '../../lib/db.js';
-import { createSession, fail, hashPassword } from '../../lib/auth.js';
+import { createSession, databaseFailure, fail, hashPassword } from '../../lib/auth.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return fail(res, 405, 'Method not allowed.');
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     return res.status(201).json({ user: { id: result.insertedId.toString(), username } });
   } catch (error) {
     if (error.code === 11000) return fail(res, 409, error.keyPattern?.email ? 'This Gmail is already registered. Log in instead.' : 'Username already taken. Choose another.');
-    console.error('Signup failed:', error.message);
-    return fail(res, 500, 'Could not create the account. Please try again.');
+    console.error('Signup failed:', error.name || 'Error', error.code || '');
+    return fail(res, 500, databaseFailure(error, 'Could not create the account. Please try again.'));
   }
 }

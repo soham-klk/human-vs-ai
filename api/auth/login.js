@@ -1,5 +1,5 @@
 import { getDb } from '../../lib/db.js';
-import { createSession, fail, hashPassword, verifyPassword } from '../../lib/auth.js';
+import { createSession, databaseFailure, fail, hashPassword, verifyPassword } from '../../lib/auth.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return fail(res, 405, 'Method not allowed.');
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     await createSession(res, user._id);
     return res.status(200).json({ user: { id: user._id.toString(), username: user.username } });
   } catch (error) {
-    console.error('Login failed:', error.message);
-    return fail(res, 500, 'Could not log in. Please try again.');
+    console.error('Login failed:', error.name || 'Error', error.code || '');
+    return fail(res, 500, databaseFailure(error, 'Could not log in. Please try again.'));
   }
 }
