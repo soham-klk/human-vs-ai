@@ -1,0 +1,12 @@
+{
+  "name": "human-or-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:init": "node init-db.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "mongodb": "^6.8.0"
+  }
+}
